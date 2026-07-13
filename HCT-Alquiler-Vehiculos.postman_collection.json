@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "HCT - Alquiler de Vehículos",
+    "description": "Colección Postman para ms-cliente (9083) y ms-alquiler (9084). Autor: Quispe Salvador",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "cliente_url", "value": "http://localhost:9083" },
+    { "key": "alquiler_url", "value": "http://localhost:9084" },
+    { "key": "cliente_id",  "value": "" }
+  ],
+  "item": [
+    {
+      "name": "ms-cliente",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "url": "{{cliente_url}}/api/clientes"
+          }
+        },
+        {
+          "name": "Obtener cliente por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{cliente_url}}/api/clientes/{{cliente_id}}"
+          }
+        },
+        {
+          "name": "Crear cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('cliente_id', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{cliente_url}}/api/clientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"12345678\",\n  \"nombres\": \"Salvador\",\n  \"apellidos\": \"Quispe\",\n  \"celular\": \"999888777\",\n  \"correo\": \"salvador@hct.com\",\n  \"licencia\": \"Q-001\",\n  \"estado\": \"ACTIVO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{cliente_url}}/api/clientes/{{cliente_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"12345678\",\n  \"nombres\": \"Salvador Editado\",\n  \"apellidos\": \"Quispe\",\n  \"celular\": \"111222333\",\n  \"correo\": \"editado@hct.com\",\n  \"licencia\": \"Q-001\",\n  \"estado\": \"ACTIVO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "url": "{{cliente_url}}/api/clientes/{{cliente_id}}"
+          }
+        },
+        {
+          "name": "Health check cliente",
+          "request": {
+            "method": "GET",
+            "url": "{{cliente_url}}/actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ms-alquiler",
+      "item": [
+        {
+          "name": "Listar alquileres",
+          "request": {
+            "method": "GET",
+            "url": "{{alquiler_url}}/api/alquileres"
+          }
+        },
+        {
+          "name": "Obtener alquiler por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{alquiler_url}}/api/alquileres/{{alquiler_id}}"
+          }
+        },
+        {
+          "name": "Crear alquiler",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('alquiler_id', json.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{alquiler_url}}/api/alquileres",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"{{cliente_id}}\",\n  \"vehiculoId\": \"veh-001\",\n  \"dias\": 5,\n  \"fechaInicio\": \"2026-07-13\",\n  \"fechaFin\": \"2026-07-18\",\n  \"total\": 250.00,\n  \"estado\": \"PENDIENTE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar alquiler",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{alquiler_url}}/api/alquileres/{{alquiler_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"{{cliente_id}}\",\n  \"vehiculoId\": \"veh-001\",\n  \"dias\": 5,\n  \"fechaInicio\": \"2026-07-13\",\n  \"fechaFin\": \"2026-07-18\",\n  \"total\": 250.00,\n  \"estado\": \"EN_CURSO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar alquiler",
+          "request": {
+            "method": "DELETE",
+            "url": "{{alquiler_url}}/api/alquileres/{{alquiler_id}}"
+          }
+        },
+        {
+          "name": "Health check alquiler",
+          "request": {
+            "method": "GET",
+            "url": "{{alquiler_url}}/actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kubernetes (port-forward)",
+      "description": "Mismos endpoints pero apuntando a los puertos del port-forward de K8s. Cambia las variables cliente_url y alquiler_url a los puertos que uses en kubectl port-forward.",
+      "item": [
+        {
+          "name": "Listar clientes (K8s)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:18083/api/clientes"
+          }
+        },
+        {
+          "name": "Listar alquileres (K8s)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:18084/api/alquileres"
+          }
+        },
+        {
+          "name": "Crear cliente (K8s)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:18083/api/clientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"99887766\",\n  \"nombres\": \"Test K8s\",\n  \"apellidos\": \"Quispe\",\n  \"celular\": \"999000111\",\n  \"correo\": \"k8s@hct.com\",\n  \"licencia\": \"K8S-001\",\n  \"estado\": \"ACTIVO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear alquiler (K8s)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "http://localhost:18084/api/alquileres",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"{{cliente_id}}\",\n  \"vehiculoId\": \"veh-k8s\",\n  \"dias\": 3,\n  \"fechaInicio\": \"2026-07-13\",\n  \"fechaFin\": \"2026-07-16\",\n  \"total\": 150.00,\n  \"estado\": \"PENDIENTE\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

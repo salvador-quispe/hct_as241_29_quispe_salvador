@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8083}
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: hct-cliente
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:ep-twilight-union-adfs9lp2-pooler.c-2.us-east-1.aws.neon.tech}:${DB_PORT:5432}/${DB_NAME:neondb}?sslMode=REQUIRE
+    username: ${DB_USER:neondb_owner}
+    password: ${DB_PASSWORD:npg_2C6GiZwuFbWs}
+    pool:
+      initial-size: 1
+      max-size: 3
+      max-idle-time: 10m
+      max-acquire-time: 30s
+      max-create-connection-time: 30s
+      validation-query: SELECT 1
+  sql:
+    init:
+      mode: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

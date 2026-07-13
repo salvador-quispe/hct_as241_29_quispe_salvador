@@ -1,0 +1,51 @@
+services:
+
+  hct-cliente:
+    build:
+      context: ./backend/cliente
+    image: salvaqc/hct-cliente:latest
+    ports:
+      - "9083:8083"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      SERVER_PORT: 8083
+      DB_HOST: ep-twilight-union-adfs9lp2-pooler.c-2.us-east-1.aws.neon.tech
+      DB_PORT: 5432
+      DB_NAME: neondb
+      DB_USER: neondb_owner
+      DB_PASSWORD: npg_2C6GiZwuFbWs
+
+  hct-alquiler:
+    build:
+      context: ./backend/alquiler
+    image: salvaqc/hct-alquiler:latest
+    ports:
+      - "9084:8084"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      SERVER_PORT: 8084
+      DB_HOST: ep-twilight-union-adfs9lp2-pooler.c-2.us-east-1.aws.neon.tech
+      DB_PORT: 5432
+      DB_NAME: neondb
+      DB_USER: neondb_owner
+      DB_PASSWORD: npg_2C6GiZwuFbWs
+      CLIENTE_SERVICE_URL: http://hct-cliente:8083
+    depends_on:
+      - hct-cliente
+
+  hct-frontend:
+    build:
+      context: ./frontend
+    image: salvaqc/hct-frontend:latest
+    ports:
+      - "4200:80"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    depends_on:
+      - hct-cliente
+      - hct-alquiler
